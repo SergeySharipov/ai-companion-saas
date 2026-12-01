@@ -3,8 +3,6 @@ import { createOpenAI } from "@ai-sdk/openai";
 import { auth } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
 
-import { MemoryManager } from "@/lib/memory";
-import { rateLimit } from "@/lib/rate-limit";
 import prismadb from "@/lib/prismadb";
 import {
   checkAiRequestsCount,
@@ -24,13 +22,6 @@ export async function POST(
 
     if (!userId) {
       return new NextResponse("Unauthorized", { status: 401 });
-    }
-
-    const identifier = request.url + "-" + userId;
-    const { success } = await rateLimit(identifier);
-
-    if (!success) {
-      return new NextResponse("Payment Required", { status: 402 });
     }
 
     const isPro = await checkSubscription();
@@ -64,34 +55,24 @@ export async function POST(
       return new NextResponse("Companion not found", { status: 404 });
     }
 
-    const companion_file_name = companion.id + ".txt";
+    const recentMessages = await prismadb.message.findMany({
+      where: {
+        companionId: companion.id,
+        userId: userId,
+      },
+      orderBy: {
+        createdAt: "desc",
+      },
+      take: 30,
+    });
 
-    const companionKey = {
-      companionId: companion.id,
-      userId: userId,
-    };
-
-    const memoryManager = await MemoryManager.getInstance();
-    const existingRecords = await memoryManager.readLatestHistory(companionKey);
-
-    if (existingRecords.length === 0) {
-      await memoryManager.seedChatHistory(companion.seed, "\n\n", companionKey);
-    }
-
-    await memoryManager.writeToHistory(`User: ${prompt}\n`, companionKey);
-
-    const recentChatHistory =
-      await memoryManager.readLatestHistory(companionKey);
-
-    const similarDocs = await memoryManager.vectorSearch(
-      recentChatHistory,
-      companion_file_name,
-    );
-
-    let relevantHistory = "";
-    if (similarDocs && similarDocs.length > 0) {
-      relevantHistory = similarDocs.map((doc) => doc.pageContent).join("\n");
-    }
+    const recentChatHistory = recentMessages
+      .reverse()
+      .map(
+        (message) =>
+          `${message.role === "user" ? "User" : companion.name}: ${message.content}`,
+      )
+      .join("\n");
 
     const promptTemplate = `
     You are ${companion.name}, with the following backstory:
@@ -100,8 +81,8 @@ export async function POST(
 
     ---
 
-    🧠 RELEVANT MEMORY
-    ${relevantHistory || "None."}
+    📝 EXAMPLE CONVERSATION
+    ${companion.seed}
 
     ---
 
@@ -138,11 +119,6 @@ export async function POST(
       model: openai.chat(model),
       prompt: promptTemplate,
     });
-
-    await memoryManager.writeToHistory(
-      `${companion.name}: ${text}\n`,
-      companionKey,
-    );
 
     await prismadb.companion.update({
       where: {

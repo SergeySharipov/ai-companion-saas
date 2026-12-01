@@ -1,4 +1,3 @@
-import { MemoryManager } from "@/lib/memory";
 import prismadb from "@/lib/prismadb";
 import { auth } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
@@ -15,13 +14,6 @@ export async function DELETE(req: Request, props: { params: Promise<{ companionI
     if (!userId) {
       return new NextResponse("Unauthorized", { status: 401 });
     }
-
-    const memoryManager = await MemoryManager.getInstance();
-    const companionKey = {
-      companionId: params.companionId,
-      userId: userId,
-    };
-    await memoryManager.clearHistory(companionKey);
 
     await prismadb.message.deleteMany({
       where: {
