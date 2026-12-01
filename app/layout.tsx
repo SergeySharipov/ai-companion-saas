@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
-import { ClerkProvider, RedirectToSignIn, SignedOut } from "@clerk/nextjs";
+import { ClerkProvider, RedirectToSignIn, Show } from "@clerk/nextjs";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import { cn } from "@/lib/utils";
 import { ThemeProvider } from "@/components/theme-provider";
@@ -28,9 +28,9 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <body className={cn("bg-secondary", inter.className)}>
         <ClerkProvider afterSignOutUrl="/sign-in">
-          <SignedOut>
+          <Show when="signed-out">
             <RedirectToSignIn />
-          </SignedOut>
+          </Show>
           <ThemeProvider
             attribute="class"
             defaultTheme="system"
