@@ -130,7 +130,8 @@ export async function POST(
     const model = process.env.OPENAI_API_MODEL_NAME;
 
     if (!model) {
-      return;
+      console.log("Error in chat route: OPENAI_API_MODEL_NAME is not set");
+      return new NextResponse("Internal Error", { status: 500 });
     }
 
     const { text } = await generateText({

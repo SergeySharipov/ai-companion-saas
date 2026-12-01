@@ -17,7 +17,8 @@
     "@langchain/pinecone": "0.2.0",
     "@next/third-parties": "^15.3.0",
     "@pinecone-database/pinecone": "5.1.1",
-    "@prisma/client": "^6.6.0",
+    "@prisma/adapter-pg": "^6.19.3",
+    "@prisma/client": "^6.19.3",
     "@radix-ui/react-avatar": "^1.1.4",
     "@radix-ui/react-dialog": "^1.1.7",
     "@radix-ui/react-dropdown-menu": "^2.1.7",
@@ -63,7 +64,7 @@
     "postcss": "^8",
     "prettier": "^3.5.3",
     "prettier-plugin-tailwindcss": "^0.6.11",
-    "prisma": "^6.6.0",
+    "prisma": "^6.19.3",
     "tailwindcss": "^4.1.4",
     "typescript": "^5"
   }
